@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'db.dart';
+import 'diary_mood.dart';
 
 /// 回收站：列出已删除的日记，可恢复 / 彻底删除
 class RecycleBinPage extends StatefulWidget {
@@ -110,7 +111,14 @@ class _RecycleBinPageState extends State<RecycleBinPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${e.date} ${e.mood}', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                                Wrap(
+                                  spacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(e.date, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700)),
+                                    DiaryMoodArt(e.mood, width: 40),
+                                  ],
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
                                   e.text,

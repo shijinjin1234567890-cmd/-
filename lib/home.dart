@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:video_player/video_player.dart';
 import 'db.dart';
+import 'diary_mood.dart';
 import 'daily_scene.dart';
 import 'entry_edit.dart';
 import 'settings.dart';
@@ -440,7 +441,7 @@ class _HomePageState extends State<HomePage> {
                 top: 12,
                 right: 12,
                 child: Row(children: [
-                  Text(e.mood, style: const TextStyle(fontSize: 18)),
+                  DiaryMoodArt(e.mood),
                   const SizedBox(width: 6),
                   _visBadge(e.visibility),
                 ]),
@@ -485,7 +486,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Text(e.date, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
                   Row(children: [
-                    Text(e.mood, style: const TextStyle(fontSize: 16)),
+                    DiaryMoodArt(e.mood),
                     const SizedBox(width: 6),
                     _visBadge(e.visibility),
                   ]),
@@ -495,7 +496,7 @@ class _HomePageState extends State<HomePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(e.mood, style: const TextStyle(fontSize: 16)),
+                  DiaryMoodArt(e.mood),
                   _visBadge(e.visibility),
                 ],
               ),
@@ -559,16 +560,22 @@ class _HomePageState extends State<HomePage> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
           children: [
             Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Color(0xFFEAD8DA), borderRadius: BorderRadius.circular(3)))),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                Text('${e.date} ${e.mood}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(e.date, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  DiaryMoodArt(e.mood, width: 64),
+                ]),
                 _visBadge(e.visibility),
               ],
             ),
@@ -861,9 +868,9 @@ class _HomePageState extends State<HomePage> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
           children: [
             Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: const Color(0xFFEAD8DA), borderRadius: BorderRadius.circular(3)))),
             const SizedBox(height: 16),
@@ -876,7 +883,11 @@ class _HomePageState extends State<HomePage> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(border: Border.all(color: const Color(0xFFF4E4E3)), borderRadius: BorderRadius.circular(14)),
-                      child: Text('${e.mood} ${e.text}', style: const TextStyle(fontSize: 14)),
+                      child: Row(children: [
+                        DiaryMoodArt(e.mood),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(e.text, style: const TextStyle(fontSize: 14))),
+                      ]),
                     ),
                   ),
                 )),
@@ -1050,7 +1061,7 @@ class _AlbumViewerPageState extends State<_AlbumViewerPage> {
                     Row(children: [
                       Text(item.entry.date, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
                       const SizedBox(width: 6),
-                      Text(item.entry.mood, style: const TextStyle(fontSize: 15)),
+                      DiaryMoodArt(item.entry.mood),
                     ]),
                     const SizedBox(height: 10),
                     Text(item.entry.text, style: const TextStyle(fontSize: 16, height: 1.6)),

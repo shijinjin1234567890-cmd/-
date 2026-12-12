@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'db.dart';
+import 'diary_mood.dart';
 
 class EntryEditPage extends StatefulWidget {
   final DiaryEntry? entry;
@@ -23,7 +24,6 @@ class _EntryEditPageState extends State<EntryEditPage> {
   String _location = '';
   bool _saving = false;
 
-  final List<String> _moods = ['😊', '🥰', '😌', '😢', '😤', '😴'];
   final _picker = ImagePicker();
 
   @override
@@ -216,24 +216,56 @@ class _EntryEditPageState extends State<EntryEditPage> {
             // 心情
             const Text('这一天的心情', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFA28D93))),
             const SizedBox(height: 8),
-            Row(
-              children: _moods.map((m) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () => setState(() => _mood = m),
-                  child: Container(
-                    width: 44, height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _mood == m ? Theme.of(context).scaffoldBackgroundColor : Colors.white,
-                      border: Border.all(color: _mood == m ? Theme.of(context).colorScheme.primary : const Color(0xFFF4E4E3), width: 2),
-                      shape: BoxShape.circle,
+            LayoutBuilder(builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(12);
+              final count = ((constraints.maxWidth + 6) / (scale * 2 + 46))
+                  .floor().clamp(1, 4);
+              final width = (constraints.maxWidth - (count - 1) * 6) / count;
+              final accent = Theme.of(context).colorScheme.primary;
+              return Wrap(
+                spacing: 6,
+                runSpacing: 8,
+                children: diaryMoods.entries.map((item) {
+                  final selected = _mood == item.key;
+                  final mood = item.value;
+                  return Semantics(
+                    button: true,
+                    selected: selected,
+                    label: mood.label,
+                    excludeSemantics: true,
+                    onTap: () => setState(() => _mood = item.key),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _mood = item.key),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: width,
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: selected ? mood.tint : Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: selected ? accent : const Color(0xFFF4E4E3),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DiaryMoodArt(item.key, width: (width - 10).clamp(1.0, 96.0).toDouble()),
+                            const SizedBox(height: 2),
+                            Text(mood.label, style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                              color: const Color(0xFF61494E),
+                            )),
+                          ],
+                        ),
+                      ),
                     ),
-                    child: Text(m, style: const TextStyle(fontSize: 22)),
-                  ),
-                ),
-              )).toList(),
-            ),
+                  );
+                }).toList(),
+              );
+            }),
             const SizedBox(height: 20),
             // 日期
             const Text('日期', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFA28D93))),
@@ -262,7 +294,7 @@ class _EntryEditPageState extends State<EntryEditPage> {
               controller: _textCtrl,
               maxLines: 6,
               decoration: InputDecoration(
-                hintText: '今天发生了什么美好的事？',
+                hintText: diaryMoods[_mood]?.hint ?? '今天想记下什么？',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFF4E4E3))),
